@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bot, Braces, Check, ChevronRight,
   CircleCheck, CircleDashed, Code2, Download, ExternalLink, FlaskConical, Github, Linkedin, Mail, MapPin, Menu, Play,
-  Network, Orbit, ScanSearch, ShieldCheck, Sparkles, X,
+  Network, Orbit, ScanSearch, ShieldCheck, Sparkles, Tag, X,
 } from 'lucide-react'
 import { contact } from './config'
 import { cvFor } from './lib/contact'
@@ -109,15 +109,49 @@ function ArchitectureVisual({ variant }: { variant: 'hero' | 'jarvis' | 'mes' })
   )
 }
 
+function ProjectVisual({ item, locale }: { item: CaseStudy, locale: Locale }) {
+  const t = copy[locale]
+  if (item.screenshot) {
+    return (
+      <div className="project-screenshot-frame">
+        <div className="visual-topline screenshot-bar">
+          <span className="visual-led" aria-hidden="true"/>
+          <span>{item.title.toUpperCase()}</span>
+          <span className="visual-pill">{t.realScreenshotBadge}</span>
+        </div>
+        <figure className="project-figure">
+          <img
+            className="project-screenshot"
+            src={item.screenshot.src}
+            alt={item.screenshot.alt[locale]}
+            width={item.screenshot.width}
+            height={item.screenshot.height}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption className="project-figcaption">{item.screenshot.caption[locale]}</figcaption>
+        </figure>
+      </div>
+    )
+  }
+  return <ArchitectureVisual variant={item.id === 'jarvis' ? 'jarvis' : 'mes'}/>
+}
+
 function DemoItem({ demo, locale }: { demo: Demo, locale: Locale }) {
   const t = copy[locale]
   const id = 'demo-' + (demo.video?.file ?? demo.title.en.toLowerCase().replace(/[^a-z]+/g, '-'))
   const src = demo.video && `/demos/${demo.video.file}-${locale}`
   return (
     <li className={`demo-${demo.state}`}>
-      <div className="demo-head"><strong id={id + '-title'}>{demo.title[locale]}</strong><span className="demo-badges"><span className="demo-badge">{t.demoStates[demo.state]}</span>{demo.state === 'runnable' && <span className={'demo-badge' + (demo.filmed ? '' : ' demo-badge-pending')}>{demo.filmed ? t.demoFilmed : t.demoNotFilmed}</span>}</span></div>
+      <div className="demo-head"><strong id={id + '-title'}>{demo.title[locale]}</strong><span className="demo-badges"><span className="demo-badge">{demo.stateLabel ? demo.stateLabel[locale] : t.demoStates[demo.state]}</span>{demo.screenshot ? <span className="demo-badge">{t.demoRealScreenshot}</span> : demo.state === 'runnable' && <span className={'demo-badge' + (demo.filmed ? '' : ' demo-badge-pending')}>{demo.filmed ? t.demoFilmed : t.demoNotFilmed}</span>}</span></div>
       {demo.objective && <p><span className="demo-label">{t.demoObjective}{t.colon}</span>{demo.objective[locale]}</p>}
       <p>{demo.objective && <span className="demo-label">{t.demoShows}{t.colon}</span>}{demo.detail[locale]}</p>
+      {demo.screenshot && (
+        <figure className="demo-figure">
+          <img className="demo-screenshot" src={demo.screenshot.src} alt={demo.screenshot.alt[locale]} width={demo.screenshot.width} height={demo.screenshot.height} loading="lazy" decoding="async"/>
+          <figcaption className="demo-figcaption">{demo.screenshot.caption[locale]}</figcaption>
+        </figure>
+      )}
       {demo.video && <p className="demo-method"><span className="demo-label">{t.demoMethodLabel}{t.colon}</span>{t.demoMethod}</p>}
       {demo.video && src && <>
         <video className="demo-video" controls muted playsInline preload="none" width={1280} height={720} poster={src + '-poster.webp'} aria-labelledby={id + '-title'} aria-describedby={id + '-steps'}>
@@ -156,8 +190,8 @@ function CaseStudyDialog({ item, locale, focusDemos, onClose }: { item: CaseStud
         <div className="dialog-columns"><div className="dialog-section"><h3>{t.problem}</h3><p>{item.problem[locale]}</p></div><div className="dialog-section"><h3>{t.role}</h3><p>{item.role[locale]}</p></div></div>
         <div className="dialog-section"><h3>{t.usersTitle}</h3><ul className="user-list">{item.users.map(user => <li key={user.who[locale]}><strong>{user.who[locale]}</strong><span>{user.need[locale]}</span></li>)}</ul>{item.usersNote && <p className="status-help">{item.usersNote[locale]}</p>}</div>
         <div className="dialog-section"><h3>{t.statusTitle}</h3><p className="status-help">{t.statusHelp}</p><StatusBoard item={item} locale={locale}/><p className="status-source">{item.statusSource
-          ? <a href={item.statusSource} target="_blank" rel="noopener noreferrer">{t.statusSourceLabel} {formatDate(statusCheckedOn, locale)}<ExternalLink size={12} aria-hidden="true"/><span className="sr-only"> {t.newTab}</span></a>
-          : <span>{t.statusSourceInternal} {formatDate(statusCheckedOn, locale)}</span>}</p></div>
+          ? <a href={item.statusSource} target="_blank" rel="noopener noreferrer">{item.statusSourceLabel ? item.statusSourceLabel[locale] : t.statusSourceLabel} {formatDate(item.statusCheckedOn ?? statusCheckedOn, locale)}<ExternalLink size={12} aria-hidden="true"/><span className="sr-only"> {t.newTab}</span></a>
+          : <span>{item.statusSourceLabel ? item.statusSourceLabel[locale] : t.statusSourceInternal} {formatDate(item.statusCheckedOn ?? statusCheckedOn, locale)}</span>}</p></div>
         <div className="dialog-section"><h3>{t.decisions}</h3><ul className="decision-list">{item.decisions.map(decision => <li key={decision.text[locale]}><CircleCheck size={16} aria-hidden="true"/><span><span className="decision-category">{t.decisionCategories[decision.category]}</span>{decision.text[locale]}{decision.trace && <a className="decision-trace" href={decision.trace.url} target="_blank" rel="noopener noreferrer"><span className="sr-only">{t.traceLabel} </span>{decision.trace.label}<ExternalLink size={12} aria-hidden="true"/><span className="sr-only"> {t.newTab}</span></a>}</span></li>)}</ul></div>
         {item.productExperiment && (
           <section className="dialog-section" aria-labelledby="product-experiment-heading">
@@ -167,7 +201,12 @@ function CaseStudyDialog({ item, locale, focusDemos, onClose }: { item: CaseStud
         )}
         <div className="dialog-section"><h3 id="case-demos" tabIndex={-1}>{t.demosTitle}</h3><ul className="demo-list">{item.demos.map(demo => <DemoItem key={demo.title[locale]} demo={demo} locale={locale}/>)}</ul></div>
         <div className="dialog-columns"><div className="dialog-section"><h3>{t.evidence}</h3><p>{item.proof[locale]}</p></div><div className="dialog-section"><h3>{t.boundaries}</h3><p>{item.limit[locale]}</p></div></div>
-        {item.repoUrl && <a className="button button-solid" href={item.repoUrl} target="_blank" rel="noopener noreferrer"><Github size={17} aria-hidden="true"/>{t.source}<ArrowUpRight size={16} aria-hidden="true"/><span className="sr-only"> {t.newTab}</span></a>}
+        {(item.repoUrl || item.releaseUrl) && (
+          <div className="dialog-actions">
+            {item.repoUrl && <a className="button button-solid" href={item.repoUrl} target="_blank" rel="noopener noreferrer"><Github size={17} aria-hidden="true"/>{item.repoButton ? t.viewCode : t.source}<ArrowUpRight size={16} aria-hidden="true"/><span className="sr-only"> {t.newTab}</span></a>}
+            {item.releaseUrl && <a className="icon-link release-link" href={item.releaseUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t.releaseAria} ${item.title} ${item.releaseTag ?? ''} ${t.newTab}`}><Tag size={15} aria-hidden="true"/><span>{t.releaseLabel}{item.releaseTag ? ` ${item.releaseTag}` : ''}</span><ExternalLink size={13} aria-hidden="true"/></a>}
+          </div>
+        )}
       </div>}
     </dialog>
   )
@@ -233,7 +272,7 @@ export default function App() {
 
         <section className="proof-strip" aria-label={t.proofLabel}><div className="container proof-inner"><div className="proof-small"><span className="proof-icon"><Braces size={25}/></span><span>{t.proofLabel}</span></div><div className="proof-content"><h2>{t.proofTitle}</h2><p>{t.proofText}</p></div><ArrowDownRight className="proof-arrow" size={27}/></div></section>
 
-        <section className="section container projects-section" id="projects" aria-labelledby="projects-heading"><div className="section-heading"><div><p className="eyebrow">{t.projectsEyebrow}</p><h2 id="projects-heading">{t.projectsTitle}</h2></div><p>{t.projectsText}</p></div><ul className="status-legend" aria-label={t.statusLegend}>{statusKeys.map(key => { const Icon = statusIcons[key]; return <li key={key} className={`status-${key}`}><Icon size={14} aria-hidden="true"/>{t.statusLabels[key]}</li> })}</ul><div className="projects-grid">{cases.map((item) => <article className="project-card" key={item.id}><ArchitectureVisual variant={item.id === 'jarvis' ? 'jarvis' : 'mes'}/><div className="project-card-body"><div className="project-topline"><span className="eyebrow">{item.category[locale]}</span><span className="project-status"><span className="tiny-dot"/>{item.stage[locale]}</span></div><h3>{item.title}<span className="period">.</span></h3><p>{item.description[locale]}</p><ul className="project-highlights">{item.highlights[locale].map(text => <li key={text}><Check size={14} aria-hidden="true"/>{text}</li>)}</ul><div className="tag-list">{item.tags.map(tag=><span className="skill-tag" key={tag}>{tag}</span>)}</div>{item.demos.some(demo => demo.video) && <button className="demos-link project-demos" onClick={() => openCase(item, true)} aria-haspopup="dialog"><Play size={15} aria-hidden="true"/>{t.demosCta} ({item.demos.filter(demo => demo.video).length})<span className="sr-only">{t.colon}{item.title}</span></button>}<div className="project-actions"><button className="button button-outline case-button" onClick={() => openCase(item)} aria-haspopup="dialog">{t.seeCase}<span className="sr-only">{t.colon}{item.title}</span><ArrowUpRight size={17} aria-hidden="true"/></button>{item.repoUrl && <a href={item.repoUrl} target="_blank" rel="noopener noreferrer" className="icon-link" aria-label={`${t.sourceAria} ${item.title} ${t.newTab}`}><Github size={19} aria-hidden="true"/><span>{t.source}</span><ExternalLink size={13} aria-hidden="true"/></a>}</div></div></article>)}</div><p className="visual-disclaimer"><span aria-hidden="true">ⓘ</span> {t.projectNote}</p></section>
+        <section className="section container projects-section" id="projects" aria-labelledby="projects-heading"><div className="section-heading"><div><p className="eyebrow">{t.projectsEyebrow}</p><h2 id="projects-heading">{t.projectsTitle}</h2></div><p>{t.projectsText}</p></div><ul className="status-legend" aria-label={t.statusLegend}>{statusKeys.map(key => { const Icon = statusIcons[key]; return <li key={key} className={`status-${key}`}><Icon size={14} aria-hidden="true"/>{t.statusLabels[key]}</li> })}</ul><div className="projects-grid">{cases.map((item) => <article className={'project-card' + (item.featured ? ' project-card-featured' : '')} key={item.id}><ProjectVisual item={item} locale={locale}/><div className="project-card-body"><div className="project-topline"><span className="eyebrow">{item.category[locale]}</span><span className="project-status"><span className="tiny-dot"/>{item.stage[locale]}</span></div><h3>{item.title}<span className="period">.</span></h3><p>{item.description[locale]}</p><ul className="project-highlights">{item.highlights[locale].map(text => <li key={text}><Check size={14} aria-hidden="true"/>{text}</li>)}</ul><div className="tag-list">{item.tags.map(tag=><span className="skill-tag" key={tag}>{tag}</span>)}</div>{item.demos.some(demo => demo.video) && <button className="demos-link project-demos" onClick={() => openCase(item, true)} aria-haspopup="dialog"><Play size={15} aria-hidden="true"/>{t.demosCta} ({item.demos.filter(demo => demo.video).length})<span className="sr-only">{t.colon}{item.title}</span></button>}<div className={'project-actions' + (item.repoButton ? ' project-actions-rich' : '')}>{item.repoButton ? (<><div className="project-action-buttons">{item.repoUrl && <a href={item.repoUrl} target="_blank" rel="noopener noreferrer" className="button button-solid repo-button" aria-label={`${t.viewCodeAria} ${item.title} ${t.newTab}`}><Github size={17} aria-hidden="true"/><span>{t.viewCode}</span><ArrowUpRight size={16} aria-hidden="true"/></a>}<button className="button button-outline case-button" onClick={() => openCase(item)} aria-haspopup="dialog">{t.seeCase}<span className="sr-only">{t.colon}{item.title}</span><ArrowUpRight size={17} aria-hidden="true"/></button></div>{item.releaseUrl && <a href={item.releaseUrl} target="_blank" rel="noopener noreferrer" className="icon-link release-link" aria-label={`${t.releaseAria} ${item.title} ${item.releaseTag ?? ''} ${t.newTab}`}><Tag size={15} aria-hidden="true"/><span>{t.releaseLabel}{item.releaseTag ? ` ${item.releaseTag}` : ''}</span><ExternalLink size={13} aria-hidden="true"/></a>}</>) : (<><button className="button button-outline case-button" onClick={() => openCase(item)} aria-haspopup="dialog">{t.seeCase}<span className="sr-only">{t.colon}{item.title}</span><ArrowUpRight size={17} aria-hidden="true"/></button>{item.repoUrl && <a href={item.repoUrl} target="_blank" rel="noopener noreferrer" className="icon-link" aria-label={`${t.sourceAria} ${item.title} ${t.newTab}`}><Github size={19} aria-hidden="true"/><span>{t.source}</span><ExternalLink size={13} aria-hidden="true"/></a>}</>)}</div></div></article>)}</div><p className="visual-disclaimer"><span aria-hidden="true">ⓘ</span> {t.projectNote}</p></section>
 
         <section className="section process-section" id="approach" aria-labelledby="approach-heading"><div className="container"><div className="section-heading"><div><p className="eyebrow">{t.approachEyebrow}</p><h2 id="approach-heading">{t.approachTitle}</h2></div><p>{t.approachText}</p></div><div className="process-grid">{t.steps.map((step,i) => <div className="process-card" key={step.number}><div className="process-num">{step.number}<span aria-hidden="true">{i < 4 && <ArrowRight size={18}/>}</span></div><h3>{step.label}</h3><p>{step.detail}</p></div>)}</div></div></section>
 

@@ -47,6 +47,22 @@ test('vidéos : chaque démo filmée a ses fichiers MP4 et poster dans les deux 
   }
 })
 
+test('captures : chaque image de projet ou de démo existe dans public/ avec un texte alternatif FR/EN', () => {
+  const screenshots = [
+    ...cases.flatMap(item => item.screenshot ? [item.screenshot] : []),
+    ...cases.flatMap(item => item.demos).flatMap(demo => demo.screenshot ? [demo.screenshot] : []),
+  ]
+  assert.ok(screenshots.length > 0)
+  for (const shot of screenshots) {
+    assert.ok(shot.src.startsWith('/'), `chemin relatif attendu depuis public/ : ${shot.src}`)
+    const file = `public${shot.src}`
+    assert.ok(existsSync(file), `capture manquante : ${file}`)
+    assert.ok(statSync(file).size < 3 * 1024 * 1024, `capture trop lourde (> 3 Mo) : ${file}`)
+    assert.ok(shot.width > 0 && shot.height > 0, `dimensions invalides : ${shot.src}`)
+    assert.ok(shot.alt.fr.trim() && shot.alt.en.trim(), `texte alternatif manquant : ${shot.src}`)
+  }
+})
+
 test('confidentialité : aucun lien vers le dépôt MES et aucun lien non HTTPS', () => {
   const text = JSON.stringify(cases) + JSON.stringify(copy)
   assert.doesNotMatch(text, /lca-platform/i)

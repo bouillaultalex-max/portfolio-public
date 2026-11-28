@@ -10,18 +10,28 @@ type Localized = Record<Locale, string>
 export type DecisionCategory = 'security' | 'reliability' | 'scope' | 'transparency' | 'user' | 'business' | 'data'
 export type Decision = { category: DecisionCategory, text: Localized, trace?: { label: string, url: string } }
 export type UserNeed = { who: Localized, need: Localized }
+export type ProjectScreenshot = {
+  src: string
+  width: number
+  height: number
+  alt: Localized
+  caption: Localized
+}
 // runnable : exécutée et vérifiée ; online : consultable en ligne ; preparing : pas encore réalisable publiquement.
 // video : fichiers public/demos/{file}-{fr|en}.mp4 et {file}-{fr|en}-poster.webp, à n'ajouter qu'une fois enregistrés et contrôlés.
 export type Demo = {
   title: Localized, detail: Localized, objective?: Localized, limits?: Localized, steps?: Record<Locale, string[]>,
-  state: 'runnable' | 'online' | 'preparing', filmed: boolean, link?: string,
+  state: 'runnable' | 'online' | 'preparing', stateLabel?: Localized, filmed: boolean, link?: string,
   video?: { file: string, duration: Localized },
+  screenshot?: ProjectScreenshot,
 }
 
 export type CaseStudy = {
   id: string
   number: string
   title: string
+  featured?: boolean
+  screenshot?: ProjectScreenshot
   category: Record<Locale, string>
   stage: Record<Locale, string>
   description: Record<Locale, string>
@@ -34,19 +44,237 @@ export type CaseStudy = {
   decisions: Decision[]
   demos: Demo[]
   status: Record<StatusKey, Record<Locale, string[]>>
+  statusCheckedOn?: string
+  statusSourceLabel?: Localized
   // Absent pour MES : aucun lien vers ce dépôt n'est affiché (confidentialité).
   statusSource?: string
   proof: Record<Locale, string>
   limit: Record<Locale, string>
   tags: string[]
   repoUrl?: string
+  repoButton?: boolean
+  releaseUrl?: string
+  releaseTag?: string
 }
 
+const workflowbenchScreenshot: ProjectScreenshot = {
+  src: '/assets/workflowbench-comparison.png',
+  width: 1440,
+  height: 1040,
+  alt: {
+    fr: 'Capture de l’interface React de WorkflowBench comparant deux rapports sur 20 cas : le cas no-order-reference est signalé en régression, avec le champ /orderId absent dans la version de référence (PASS) et égal à "ORD-0000" dans la version candidate (FAIL).',
+    en: 'Screenshot of the WorkflowBench React interface comparing two 20-case reports: the no-order-reference case is flagged as a regression, with /orderId absent in the baseline (PASS) and set to "ORD-0000" in the candidate (FAIL).',
+  },
+  caption: {
+    fr: 'Comparaison côte à côte sur 20 cas : le champ /orderId est absent en référence (PASS), mais la version candidate invente "ORD-0000" (FAIL).',
+    en: 'Side-by-side comparison across 20 cases: /orderId is absent in baseline (PASS), while the candidate invents "ORD-0000" (FAIL).',
+  },
+}
 
 export const cases: CaseStudy[] = [
   {
-    id: 'jarvis',
+    id: 'workflowbench',
     number: '01',
+    title: 'WorkflowBench',
+    featured: true,
+    screenshot: workflowbenchScreenshot,
+    category: { fr: 'Outil open source · Tests IA', en: 'Open-Source Tool · AI Testing' },
+    stage: { fr: 'Open source · v0.1.0', en: 'Open source · v0.1.0' },
+    description: {
+      fr: 'Outil open source pour tester les réponses JSON d’un workflow IA et comparer les résultats entre deux versions.',
+      en: 'Open-source tool to test the JSON outputs of an AI workflow and compare results between two versions.',
+    },
+    highlights: {
+      fr: [
+        'Démo sur 20 cas : la version candidate corrige deux erreurs de classement, mais invente le numéro de commande ORD-0000 alors que le champ devrait être absent.',
+        'L’interface React montre cet écart côte à côte entre la version de référence et la version candidate.',
+        'La CLI peut faire échouer la CI dès qu’un test échoue.',
+      ],
+      en: [
+        '20-case demo: the candidate version fixes two classification errors, but invents the order number ORD-0000 when the field should be absent.',
+        'The React interface shows this difference side by side between the baseline and candidate versions.',
+        'The CLI can fail CI as soon as a test fails.',
+      ],
+    },
+    problem: {
+      fr: 'Modifier un prompt, un modèle ou une branche d’un workflow IA peut corriger une erreur connue tout en introduisant une régression silencieuse dans le JSON renvoyé — par exemple un champ inventé qui respecte pourtant le schéma.',
+      en: 'Changing a prompt, model or branch in an AI workflow can fix a known issue while introducing a silent regression in the returned JSON — such as an invented field that still satisfies the schema.',
+    },
+    role: {
+      fr: 'J’ai conçu le produit, cadré le format des suites et des rapports versionnés, défini le cas concret de démonstration sur 20 cas et piloté l’implémentation de la CLI Node.js, du comparateur React local et de la CI GitHub Actions jusqu’à la release open source v0.1.0.',
+      en: 'I designed the product, scoped the versioned suite and report format, defined the 20-case demo scenario and led the implementation of the Node.js CLI, the local React comparator and GitHub Actions CI through the open-source v0.1.0 release.',
+    },
+    users: [
+      {
+        who: { fr: 'Développeur ou Product Builder IA', en: 'AI developer or Product Builder' },
+        need: {
+          fr: 'Tester automatiquement le contrat JSON d’un workflow HTTP après une modification de prompt, de modèle ou de logique, et bloquer la CI en cas d’échec.',
+          en: 'Automatically test an HTTP workflow’s JSON contract after a prompt, model or logic change, and fail CI on any test failure.',
+        },
+      },
+      {
+        who: { fr: 'Équipe produit ou QA en revue', en: 'Product or QA team during review' },
+        need: {
+          fr: 'Comparer deux rapports localement pour isoler les corrections et les régressions champ par champ, sans envoyer de données à un service tiers.',
+          en: 'Compare two reports locally to isolate fixes and regressions field by field, without uploading data to a third-party service.',
+        },
+      },
+    ],
+    decisions: [
+      {
+        category: 'reliability',
+        text: {
+          fr: 'Distinguer strictement un champ absent d’une valeur null ou inventée : sur le cas no-order-reference, le schéma accepte "ORD-0000", mais l’assertion absent détecte la régression.',
+          en: 'Strictly separate an absent field from null or an invented value: on no-order-reference, the schema accepts "ORD-0000", while the absent assertion catches the regression.',
+        },
+        trace: { label: 'README.md', url: 'https://github.com/bouillaultalex-max/workflowbench/blob/main/README.md#assertions-and-semantics' },
+      },
+      {
+        category: 'reliability',
+        text: {
+          fr: 'Pré-valider la suite et compiler chaque schéma JSON draft-07 avec Ajv avant toute requête HTTP, sans coercition ni mutation des réponses.',
+          en: 'Pre-validate the suite and compile every JSON Schema draft-07 definition with Ajv before sending any HTTP request, with zero coercion or response mutation.',
+        },
+        trace: { label: 'src/cli.ts', url: 'https://github.com/bouillaultalex-max/workflowbench/blob/main/src/cli.ts' },
+      },
+      {
+        category: 'reliability',
+        text: {
+          fr: 'Rendre les codes de sortie CLI déterministes (0 réussite, 1 échec de cas, 2 erreur d’usage) afin de faire échouer la CI dès qu’un test échoue tout en écrivant le rapport.',
+          en: 'Provide deterministic CLI exit codes (0 pass, 1 case failure, 2 usage error) so CI fails as soon as a test fails while still writing the report.',
+        },
+        trace: { label: 'ci.yml', url: 'https://github.com/bouillaultalex-max/workflowbench/blob/main/.github/workflows/ci.yml' },
+      },
+      {
+        category: 'security',
+        text: {
+          fr: 'Refuser les URL contenant des identifiants intégrés, retirer les paramètres de requête des rapports et traiter les redirections 3xx comme erreurs sans les suivre.',
+          en: 'Reject URLs with embedded credentials, strip query parameters from reports and treat 3xx redirects as errors without following them.',
+        },
+        trace: { label: 'Release v0.1.0', url: 'https://github.com/bouillaultalex-max/workflowbench/releases/tag/v0.1.0' },
+      },
+      {
+        category: 'transparency',
+        text: {
+          fr: 'Faire tourner l’interface React de comparaison 100 % en local dans le navigateur, sans envoi serveur ni télémétrie, avec les deux rapports de démonstration prêts à charger.',
+          en: 'Run the React comparison interface 100% locally in the browser, with no server uploads and no telemetry, bundling the two demo reports ready to load.',
+        },
+        trace: { label: 'web/src/App.tsx', url: 'https://github.com/bouillaultalex-max/workflowbench/blob/main/web/src/App.tsx' },
+      },
+    ],
+    demos: [
+      {
+        title: { fr: 'Démo locale — Tri d’e-mails sur 20 cas (baseline vs candidate)', en: 'Local demo — 20-case email triage (baseline vs candidate)' },
+        stateLabel: { fr: 'Exécutable · vérifiée le 28/11/2026', en: 'Runnable · verified on 2026-11-28' },
+        objective: {
+          fr: 'Montrer comment comparer deux versions d’un workflow IA sur 20 cas et repérer une régression silencieuse avant mise en production.',
+          en: 'Show how to compare two versions of an AI workflow across 20 cases and spot a silent regression before release.',
+        },
+        detail: {
+          fr: 'Sur 20 cas, la version candidate corrige deux erreurs de classement (billing-refund-duplicate-charge et billing-invoice-for-delivered-shipment), mais invente le numéro de commande ORD-0000 sur no-order-reference alors que le champ /orderId devrait être absent. L’interface React montre cet écart côte à côte, et la CLI retourne le code de sortie 1 pour faire échouer la CI.',
+          en: 'Across 20 cases, the candidate version fixes two classification errors (billing-refund-duplicate-charge and billing-invoice-for-delivered-shipment), but invents the order number ORD-0000 on no-order-reference when /orderId should be absent. The React interface shows this difference side by side, and the CLI exits with code 1 to fail CI.',
+        },
+        limits: {
+          fr: 'La démo fournie tourne localement contre un serveur déterministe avec sorties simulées et données fictives : aucune clé API ni appel à un modèle externe.',
+          en: 'The bundled demo runs locally against a deterministic loopback server with simulated outputs and fictional data: no API keys and no external model calls.',
+        },
+        steps: {
+          fr: [
+            'Exécuter npm run demo pour lancer la CLI sur les 20 cas contre /baseline puis /candidate.',
+            'Observer les 2 corrections de classement et la régression no-order-reference (code de sortie 1).',
+            'Ouvrir l’interface React (npm run ui:preview) et charger la comparaison d’exemple sur 20 cas.',
+            'Filtrer sur Regressions (1) et inspecter côte à côte Field absent (PASS) et "ORD-0000" (FAIL).',
+          ],
+          en: [
+            'Run npm run demo to execute the CLI across all 20 cases against /baseline then /candidate.',
+            'Observe the 2 classification fixes and the no-order-reference regression (exit code 1).',
+            'Open the React interface (npm run ui:preview) and load the 20-case example comparison.',
+            'Filter by Regressions (1) and inspect Field absent (PASS) side by side with "ORD-0000" (FAIL).',
+          ],
+        },
+        state: 'runnable',
+        filmed: false,
+        screenshot: workflowbenchScreenshot,
+        link: 'https://github.com/bouillaultalex-max/workflowbench#quick-start-clean-clone',
+      },
+      {
+        title: { fr: 'Release v0.1.0 et intégration continue', en: 'Release v0.1.0 and continuous integration' },
+        detail: {
+          fr: 'Notes de version publiques v0.1.0 et workflow GitHub Actions vérifié sous Node.js 24 (npm ci, npm run check et npm run demo).',
+          en: 'Public v0.1.0 release notes and GitHub Actions workflow verified on Node.js 24 (npm ci, npm run check and npm run demo).',
+        },
+        state: 'online',
+        filmed: false,
+        link: 'https://github.com/bouillaultalex-max/workflowbench/releases/tag/v0.1.0',
+      },
+    ],
+    status: {
+      built: {
+        fr: [
+          'CLI Node.js déterministe : exécution de suites JSON v1 en POST HTTP/HTTPS avec assertions equals, absent (JSON Pointer RFC 6901) et validation JSON Schema draft-07 via Ajv.',
+          'Codes de sortie CI (0 réussite, 1 échec ou erreur de cas avec rapport écrit, 2 erreur d’arguments ou de schéma).',
+          'Interface React + Vite 100 % locale : inspection d’un rapport et comparaison côte à côte de deux rapports par identifiant de cas.',
+          'Démo locale autonome sur 20 cas de tri d’e-mails (/baseline et /candidate), sans clé API ni données réelles.',
+        ],
+        en: [
+          'Deterministic Node.js CLI: runs v1 JSON suites over HTTP/HTTPS POST with equals, absent (RFC 6901 JSON Pointer) and JSON Schema draft-07 validation via Ajv.',
+          'CI exit codes (0 pass, 1 case failure or error with report still written, 2 invalid arguments or schema).',
+          '100% local React + Vite interface: single-report inspection and side-by-side comparison of two reports by stable case ID.',
+          'Self-contained local 20-case email triage demo (/baseline and /candidate), with no API keys or real data.',
+        ],
+      },
+      tested: {
+        fr: [
+          'Intégration continue GitHub Actions verte le 28/11/2026 sous Node.js 24 (npm ci, npm run check et npm run demo).',
+          'Typage TypeScript strict (cœur et interface React), builds CLI + Vite et 4 suites de tests automatisés exécutés avec node --test.',
+          'Démo vérifiée sur 20 cas : baseline 18 réussis / 2 échecs, candidate 19 réussis / 1 échec — 2 corrections de classement et 1 régression ("ORD-0000" inventé sur /orderId).',
+          'Release open source v0.1.0 publiée sous licence MIT le 28/11/2026.',
+        ],
+        en: [
+          'GitHub Actions CI passing on 2026-11-28 on Node.js 24 (npm ci, npm run check and npm run demo).',
+          'Strict TypeScript typechecking (core and React UI), CLI + Vite builds and 4 automated test suites run with node --test.',
+          '20-case demo verified: baseline 18 passed / 2 failed, candidate 19 passed / 1 failed — 2 classification fixes and 1 regression (invented "ORD-0000" on /orderId).',
+          'Open-source v0.1.0 release published under the MIT license on 2026-11-28.',
+        ],
+      },
+      planned: {
+        fr: [
+          'Hors périmètre v0.1.0 : comptes utilisateurs, service hébergé, base de données ou connecteurs propres à un fournisseur LLM.',
+          'Mot-clé JSON Schema format accepté comme annotation et non validé en v1.',
+          'Pas d’évaluation LLM-as-a-judge ni d’exécution de code arbitraire dans les suites.',
+          'Aucun retour d’usage en production sur des workflows d’entreprises tierces documenté à ce stade.',
+        ],
+        en: [
+          'Out of scope in v0.1.0: user accounts, hosted cloud service, database or vendor-specific LLM connectors.',
+          'JSON Schema format keyword accepted as an annotation and not validated in v1.',
+          'No LLM-as-a-judge evaluation and no arbitrary user code execution inside suites.',
+          'No production usage feedback on third-party company workflows documented at this stage.',
+        ],
+      },
+    },
+    statusCheckedOn: '2026-11-28',
+    statusSourceLabel: {
+      fr: 'Sources : release v0.1.0, README.md et exécution CI GitHub Actions, vérifiés le',
+      en: 'Sources: release v0.1.0, README.md and GitHub Actions CI run, checked on',
+    },
+    statusSource: 'https://github.com/bouillaultalex-max/workflowbench/releases/tag/v0.1.0',
+    proof: {
+      fr: 'Moteur de contrats et CLI en TypeScript strict (Node.js, Ajv), interface React + Vite exécutée localement dans le navigateur, tests node --test et intégration continue GitHub Actions publique.',
+      en: 'Strict TypeScript contract engine and CLI (Node.js, Ajv), local browser-only React + Vite interface, node --test suites and public GitHub Actions CI.',
+    },
+    limit: {
+      fr: 'Première release v0.1.0 dédiée aux tests déterministes de contrats JSON HTTP en local et en CI. Ne couvre pas l’évaluation sémantique libre (LLM-as-a-judge), les comptes hébergés ni la validation du mot-clé format. La démo fournie utilise des réponses simulées déterministes et des données fictives.',
+      en: 'Initial v0.1.0 release focused on deterministic HTTP JSON contract testing locally and in CI. Does not cover free-form semantic evaluation (LLM-as-a-judge), hosted accounts or JSON Schema format validation. The bundled demo uses deterministic simulated outputs and fictional data.',
+    },
+    tags: ['TypeScript', 'Node.js', 'React', 'Vite', 'Ajv', 'GitHub Actions'],
+    repoUrl: 'https://github.com/bouillaultalex-max/workflowbench',
+    repoButton: true,
+    releaseUrl: 'https://github.com/bouillaultalex-max/workflowbench/releases/tag/v0.1.0',
+    releaseTag: 'v0.1.0',
+  },
+  {
+    id: 'jarvis',
+    number: '02',
     title: 'JARVIS',
     category: { fr: 'Agents IA · Orchestration', en: 'AI Agents · Orchestration' },
     stage: { fr: 'Prototype personnel · non livré', en: 'Personal prototype · not released' },
@@ -252,7 +480,7 @@ export const cases: CaseStudy[] = [
   },
   {
     id: 'mes',
-    number: '02',
+    number: '03',
     title: 'MES',
     category: { fr: 'Produit métier · Industrie', en: 'B2B Product · Manufacturing' },
     stage: { fr: 'Prototype personnel V0.9 · non déployé', en: 'Personal V0.9 prototype · not deployed' },
@@ -410,7 +638,7 @@ export const copy = {
   fr: {
     meta: {
       title: 'Alexandre Bouillault — Product Builder IA',
-      description: 'Portfolio d’Alexandre Bouillault, Product Builder spécialisé dans les produits numériques et les agents IA. Découvrez JARVIS, MES et son approche produit.',
+      description: 'Portfolio d’Alexandre Bouillault, Product Builder spécialisé dans les produits numériques et les agents IA. Découvrez WorkflowBench, JARVIS, MES et son approche produit.',
     },
     skip: 'Aller au contenu', brandLabel: 'Alexandre Bouillault — accueil', navLabel: 'Navigation principale', languageLabel: 'Langue',
     nav: { projects: 'Projets', approach: 'Méthode', about: 'À propos', contact: 'Contact' },
@@ -425,9 +653,12 @@ export const copy = {
     proofLabel: 'Une approche ancrée dans la pratique',
     proofTitle: 'Des besoins réels. Des choix expliqués. Des prototypes vérifiables.',
     proofText: 'Ma valeur ne se limite pas à utiliser des outils d’IA : elle est dans le choix du problème, la définition du bon périmètre et l’évaluation du résultat.',
-    projectsEyebrow: '01 / TRAVAUX SÉLECTIONNÉS', projectsTitle: 'Deux projets, deux angles complémentaires.',
-    projectsText: 'Une architecture d’agents d’un côté, un logiciel métier industriel de l’autre. Chaque étude de cas distingue ce qui existe de ce qui reste à construire.',
+    projectsEyebrow: '01 / TRAVAUX SÉLECTIONNÉS', projectsTitle: 'Trois projets, trois angles complémentaires.',
+    projectsText: 'Un outil open source de test de workflows IA, une architecture d’agents et un logiciel métier industriel. Chaque étude de cas distingue ce qui existe de ce qui reste à construire.',
     seeCase: 'Voir l’étude de cas', source: 'Voir le dépôt', sourceAria: 'Dépôt GitHub de',
+    viewCode: 'Voir le code', viewCodeAria: 'Code source GitHub de',
+    releaseLabel: 'Release', releaseAria: 'Notes de release GitHub de',
+    realScreenshotBadge: 'CAPTURE RÉELLE',
     statusLegend: 'Légende des études de cas',
     statusLabels: { built: 'Implémenté', tested: 'Testé', planned: 'Non livré / à vérifier' },
     statusHelp: 'Implémenté : présent dans le code, au stade de prototype. Testé : résultat vérifié, avec sa date. Non livré / à vérifier : absent, partiel ou non vérifié en conditions réelles.',
@@ -441,15 +672,16 @@ export const copy = {
     demoStates: { runnable: 'Exécutable · vérifiée le 24/10/2026', online: 'Consultable en ligne', preparing: 'En préparation' },
     demoNotFilmed: 'Pas encore filmée',
     demoFilmed: 'Vidéo du 24/10/2026',
+    demoRealScreenshot: 'Capture réelle',
     colon: ' : ',
     demoObjective: 'Objectif', demoShows: 'Ce qu’elle montre réellement', demoLimits: 'Limites',
-    demoSteps: 'Déroulé de la vidéo (sans son)',
+    demoSteps: 'Déroulé de la démonstration',
     demoVideoLabel: 'Vidéo de démonstration sans son',
     demoVideoFallback: 'Votre navigateur ne lit pas cette vidéo :',
     demoDownload: 'télécharger le fichier MP4',
     demoOpen: 'Voir le code',
     demoOpenOnline: 'Ouvrir',
-    projectNote: 'Visualisations conceptuelles, pas des captures d’écran des applications.',
+    projectNote: 'WorkflowBench présente une capture réelle de son interface locale ; JARVIS et MES sont illustrés par des schémas conceptuels.',
     approachEyebrow: '02 / MA MÉTHODE', approachTitle: 'Penser produit avant de penser outil.',
     approachText: 'Une méthode qui privilégie la clarté, les petits incréments et les preuves de fonctionnement.',
     steps: [
@@ -461,13 +693,13 @@ export const copy = {
     ],
     aboutEyebrow: '03 / PARCOURS', aboutTitle: 'Le terrain d’abord. La technologie ensuite.',
     aboutP1: 'Mon parcours s’est construit en laboratoire de production, comme responsable adjoint : gestion du laboratoire, coordination d’équipe, préparation et production, au plus près des contraintes opérationnelles. J’y ai appris à partir des irritants concrets plutôt que d’une technologie à placer.',
-    aboutP2: 'J’ai engagé une reconversion vers le Product Building et je me forme avec Uncode School. Je mets cette méthode en pratique sur des projets concrets : un MES de gestion de production et un assistant IA personnel.',
+    aboutP2: 'J’ai engagé une reconversion vers le Product Building et je me forme avec Uncode School. Je mets cette méthode en pratique sur des projets concrets : un outil open source de test de workflows IA (WorkflowBench), un MES de gestion de production et un assistant IA personnel.',
     aboutP3: 'J’utilise Claude Code pour piloter les réalisations techniques : je cadre, je priorise, je fais implémenter et je vérifie. Les choix produit et les validations restent sous ma responsabilité.',
     pathTitle: 'Parcours en trois étapes',
     path: [
       { label: 'Gestion de laboratoire', detail: 'Responsable adjoint d’un laboratoire de production : coordination d’équipe, préparation, stocks et traçabilité.' },
       { label: 'Reconversion Product Building', detail: 'Formation Uncode School : cadrage métier, roadmap, prototypage et IA appliquée.' },
-      { label: 'Réalisations pilotées avec Claude Code', detail: 'Deux projets personnels : MES, prototype de gestion de production testé par deux utilisateurs, et JARVIS, assistant IA (voir Projets).' },
+      { label: 'Réalisations produit et IA', detail: 'Trois projets : WorkflowBench (outil open source v0.1.0), MES (prototype de gestion de production testé par deux utilisateurs) et JARVIS, assistant IA (voir Projets).' },
     ],
     skillsTitle: 'Compétences',
     skills: ['Cadrage métier & discovery', 'Roadmap & priorisation', 'Prototypage IA & agents', 'Automatisation de workflows', 'Pilotage de Claude Code', 'Coordination d’équipe', 'React / TypeScript (assisté par IA)'],
@@ -487,7 +719,7 @@ export const copy = {
   en: {
     meta: {
       title: 'Alexandre Bouillault — AI Product Builder',
-      description: 'Portfolio of Alexandre Bouillault, Product Builder focused on digital products and AI agents. Explore JARVIS, MES and his product approach.',
+      description: 'Portfolio of Alexandre Bouillault, Product Builder focused on digital products and AI agents. Explore WorkflowBench, JARVIS, MES and his product approach.',
     },
     skip: 'Skip to content', brandLabel: 'Alexandre Bouillault — home', navLabel: 'Primary navigation', languageLabel: 'Language',
     nav: { projects: 'Projects', approach: 'Method', about: 'About', contact: 'Contact' },
@@ -502,9 +734,12 @@ export const copy = {
     proofLabel: 'A practical approach',
     proofTitle: 'Real needs. Explicit decisions. Verifiable prototypes.',
     proofText: 'My value goes beyond using AI tools: it lies in selecting the right problem, defining the right scope, and evaluating outcomes.',
-    projectsEyebrow: '01 / SELECTED PROJECTS', projectsTitle: 'Two projects, two complementary perspectives.',
-    projectsText: 'An agent architecture on one side, an industrial business application on the other. Each case study separates what exists from what still needs to be built.',
+    projectsEyebrow: '01 / SELECTED PROJECTS', projectsTitle: 'Three projects, three complementary perspectives.',
+    projectsText: 'An open-source AI workflow testing tool, an agent architecture and an industrial business application. Each case study separates what exists from what still needs to be built.',
     seeCase: 'Read case study', source: 'View repository', sourceAria: 'GitHub repository for',
+    viewCode: 'View code', viewCodeAria: 'GitHub source code for',
+    releaseLabel: 'Release', releaseAria: 'GitHub release notes for',
+    realScreenshotBadge: 'REAL SCREENSHOT',
     statusLegend: 'Case study legend',
     statusLabels: { built: 'Implemented', tested: 'Tested', planned: 'Not delivered / to verify' },
     statusHelp: 'Implemented: present in the code, at prototype stage. Tested: verified result, with its date. Not delivered / to verify: missing, partial or not verified in real conditions.',
@@ -518,15 +753,16 @@ export const copy = {
     demoStates: { runnable: 'Runnable · verified on 2026-10-24', online: 'Available online', preparing: 'In preparation' },
     demoNotFilmed: 'Not filmed yet',
     demoFilmed: 'Video from 2026-10-24',
+    demoRealScreenshot: 'Real screenshot',
     colon: ': ',
     demoObjective: 'Goal', demoShows: 'What it actually shows', demoLimits: 'Limitations',
-    demoSteps: 'Video walkthrough (no sound)',
+    demoSteps: 'Demo walkthrough',
     demoVideoLabel: 'Silent demo video',
     demoVideoFallback: 'Your browser cannot play this video:',
     demoDownload: 'download the MP4 file',
     demoOpen: 'View code',
     demoOpenOnline: 'Open',
-    projectNote: 'Concept illustrations, not screenshots of the actual products.',
+    projectNote: 'WorkflowBench shows a real screenshot of its local interface; JARVIS and MES use concept illustrations.',
     approachEyebrow: '02 / MY METHOD', approachTitle: 'Product thinking before tooling.',
     approachText: 'A process built around clarity, small increments and evidence of working behavior.',
     steps: [
@@ -538,13 +774,13 @@ export const copy = {
     ],
     aboutEyebrow: '03 / BACKGROUND', aboutTitle: 'Business reality first. Technology second.',
     aboutP1: 'My background was built in a production laboratory, as assistant manager: running the lab, coordinating a team, preparation and production, close to operational constraints. It taught me to start from real friction, not from a technology looking for a use case.',
-    aboutP2: 'I am transitioning into Product Building and training with Uncode School. I apply this method to concrete projects: a manufacturing execution system and a personal AI assistant.',
+    aboutP2: 'I am transitioning into Product Building and training with Uncode School. I apply this method to concrete projects: an open-source AI workflow testing tool (WorkflowBench), a manufacturing execution system and a personal AI assistant.',
     aboutP3: 'I use Claude Code to lead technical delivery: I scope, prioritize, have it implemented and verify. Product choices and validation remain my responsibility.',
     pathTitle: 'My path in three steps',
     path: [
       { label: 'Laboratory management', detail: 'Assistant manager of a production laboratory: team coordination, preparation, inventory and traceability.' },
       { label: 'Transition to Product Building', detail: 'Uncode School training: business scoping, roadmapping, prototyping and applied AI.' },
-      { label: 'Delivery led with Claude Code', detail: 'Two personal projects: MES, a production management prototype tested by two users, and JARVIS, an AI assistant (see Projects).' },
+      { label: 'Product & AI projects', detail: 'Three projects: WorkflowBench (v0.1.0 open-source tool), MES (a production management prototype tested by two users) and JARVIS, an AI assistant (see Projects).' },
     ],
     skillsTitle: 'Skills',
     skills: ['Business scoping & discovery', 'Roadmapping & prioritization', 'AI prototyping & agents', 'Workflow automation', 'Leading Claude Code', 'Team coordination', 'React / TypeScript (AI-assisted)'],

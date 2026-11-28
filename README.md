@@ -38,6 +38,7 @@ Copier `.env.example` en `.env.local` (non versionné) et renseigner les valeurs
 - `src/content.ts` : contenus FR/EN et études de cas (statuts Implémenté / Testé / Non livré, décisions, démonstrations).
 - `src/config.ts` et `src/lib/contact.ts` : lecture et validation des coordonnées publiques.
 - `src/style.css` : design system, responsive de 320 px à l'écran large, animations réduites si l'utilisateur le demande.
+- `public/assets/` : captures réelles des projets publiés (dont WorkflowBench).
 - `public/demos/` : vidéos des démonstrations JARVIS (MP4 sans son, posters WebP), chargées seulement à la demande.
 - `tools/demos/` : capture et rendu reproductibles de ces vidéos (voir son README).
 
@@ -49,7 +50,7 @@ Les vidéos de JARVIS montrent des **commandes réellement exécutées** sur une
 
 - Chaque étude de cas sépare ce qui est implémenté, ce qui est testé (avec sa date) et ce qui n'est pas livré.
 - Aucun chiffre d'usage ni gain de productivité non mesuré n'est revendiqué.
-- Les illustrations des cartes de projet sont des schémas conceptuels, signalés comme tels.
+- WorkflowBench affiche une capture réelle de son interface locale ; les illustrations de JARVIS et MES sont des schémas conceptuels, signalés comme tels.
 - Les démonstrations n'utilisent que des données fictives.
 
 ## Licence
