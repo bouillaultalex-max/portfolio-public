@@ -52,7 +52,28 @@ function Brand({ label }: { label: string }) {
   )
 }
 
-function ArchitectureVisual({ variant }: { variant: 'hero' | 'jarvis' | 'mes' }) {
+function ArchitectureVisual({ variant }: { variant: 'hero' | 'jarvis' | 'mes' | 'kinsaya' }) {
+  if (variant === 'kinsaya') {
+    return (
+      <div className="project-illustration kinsaya-illustration" aria-hidden="true">
+        <div className="visual-topline"><span className="visual-led" /> KIN’SAYA STUDIO <span className="visual-pill">CLIENT PWA</span></div>
+        <div className="batch-overview">
+          <div className="batch-label">CONTENT FLOW <span>HUMAN CHECK</span></div>
+          <div className="batch-route">
+            <div className="batch-tile"><span className="tile-icon">01</span><span>Knowledge</span><Check size={13}/></div>
+            <ChevronRight size={17} />
+            <div className="batch-tile"><span className="tile-icon">02</span><span>AI draft</span><Sparkles size={13}/></div>
+            <ChevronRight size={17} />
+            <div className="batch-tile is-active"><span className="tile-icon">03</span><span>Approval</span><ShieldCheck size={13}/></div>
+            <ChevronRight size={17} />
+            <div className="batch-tile"><span className="tile-icon">04</span><span>History</span><Check size={13}/></div>
+          </div>
+          <div className="batch-bars"><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/></div>
+        </div>
+        <div className="visual-footer"><span>REACT · SUPABASE</span><span>DRAFT → PUBLISHED</span></div>
+      </div>
+    )
+  }
   if (variant === 'mes') {
     return (
       <div className="project-illustration mes-illustration" aria-hidden="true">
@@ -134,7 +155,7 @@ function ProjectVisual({ item, locale }: { item: CaseStudy, locale: Locale }) {
       </div>
     )
   }
-  return <ArchitectureVisual variant={item.id === 'jarvis' ? 'jarvis' : 'mes'}/>
+  return <ArchitectureVisual variant={item.id === 'jarvis' || item.id === 'kinsaya' ? item.id : 'mes'}/>
 }
 
 function DemoItem({ demo, locale }: { demo: Demo, locale: Locale }) {

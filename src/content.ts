@@ -73,8 +73,179 @@ const workflowbenchScreenshot: ProjectScreenshot = {
 
 export const cases: CaseStudy[] = [
   {
-    id: 'workflowbench',
+    id: 'kinsaya',
     number: '01',
+    title: 'Kin’Saya Studio',
+    featured: true,
+    category: { fr: 'Projet client · PWA full-stack IA', en: 'Client project · Full-stack AI PWA' },
+    stage: { fr: 'Préproduction · livraison prévue fin décembre 2026', en: 'Pre-production · delivery planned for late December 2026' },
+    description: {
+      fr: 'Mon premier projet client réel : un studio de communication sur mesure pour les dirigeants d’un restaurant. Il réunit leurs connaissances, leurs ressources de marque, la création assistée par IA, la validation et l’historique des publications.',
+      en: 'My first real client project: a custom communication studio for the managers of a restaurant. It brings together their knowledge, brand assets, AI-assisted content creation, approval and publication history.',
+    },
+    highlights: {
+      fr: [
+        'Validation humaine imposée en base de données : aucun contenu n’est marqué publié sans l’accord nominatif d’un dirigeant.',
+        'Consigne IA construite automatiquement à partir des seules connaissances confirmées du restaurant : aucun prompt à écrire.',
+        'Recette locale du 9 décembre 2026 au vert : 890 tests unitaires, 563 contrôles SQL/RLS, 73 tests d’intégration et 222 tests de bout en bout.',
+      ],
+      en: [
+        'Human approval enforced in the database: no content is marked as published without a named manager’s approval.',
+        'AI prompt built automatically from the restaurant’s confirmed knowledge only: no prompt to write.',
+        'Local acceptance run of 9 December 2026 passing: 890 unit tests, 563 SQL/RLS checks, 73 integration tests and 222 end-to-end tests.',
+      ],
+    },
+    problem: {
+      fr: 'Pour chaque publication (plat du jour, nouveauté, horaires, événement), les dirigeants changeaient d’outil, réexpliquaient le contexte du restaurant à ChatGPT et vérifiaient la charte graphique à la main. Les ressources étaient dispersées et rien ne gardait la trace de ce qui avait été validé ou publié.',
+      en: 'For every post (dish of the day, new item, opening hours, event), the managers switched tools, re-explained the restaurant’s context to ChatGPT and checked the brand guidelines by hand. Assets were scattered and nothing recorded what had been approved or published.',
+    },
+    role: {
+      fr: 'Seul interlocuteur technique du client, j’ai mené le projet de bout en bout : discovery avec les trois dirigeants, PRD et critères d’acceptation mesurables, roadmap par phases, registre de décisions d’architecture, design system et maquettes, puis développement full-stack (React, TypeScript, PostgreSQL, Edge Functions), stratégie de tests et exploitation (sauvegardes, déploiements versionnés, surveillance). J’ai développé avec des agents IA (Claude Code, Gemini), en relisant chaque changement et en le validant par une recette avant fusion.',
+      en: 'As the client’s sole technical contact, I led the project end to end: discovery with the three managers, PRD and measurable acceptance criteria, phased roadmap, architecture decision log, design system and mockups, then full-stack development (React, TypeScript, PostgreSQL, Edge Functions), test strategy and operations (backups, versioned deployments, monitoring). I built with AI agents (Claude Code, Gemini), reviewing every change and validating it through an acceptance run before merging.',
+    },
+    users: [
+      {
+        who: { fr: 'Trois dirigeants du restaurant', en: 'Three restaurant managers' },
+        need: {
+          fr: 'Créer, faire valider et publier un contenu fidèle à la marque depuis leur smartphone, sans compétence technique ni prompt à rédiger.',
+          en: 'Create, approve and publish on-brand content from their smartphone, with no technical skills and no prompt to write.',
+        },
+      },
+      {
+        who: { fr: 'Administrateur technique (mon rôle)', en: 'Technical administrator (my role)' },
+        need: {
+          fr: 'Gérer les comptes, les sauvegardes, les mises à jour et le diagnostic à distance, sans aucun droit sur les contenus éditoriaux.',
+          en: 'Manage accounts, backups, updates and remote diagnostics, with no rights over editorial content.',
+        },
+      },
+    ],
+    usersNote: {
+      fr: 'L’identité des personnes, les données du restaurant et ses ressources de marque ne sont volontairement pas présentées.',
+      en: 'The identity of the people involved, the restaurant’s data and its brand assets are deliberately not disclosed.',
+    },
+    decisions: [
+      {
+        category: 'user',
+        text: {
+          fr: 'Faire de la simplicité un critère d’acceptation bloquant : aucun prompt à écrire, trois étapes au plus par opération courante, autonomie des trois dirigeants.',
+          en: 'Make simplicity a blocking acceptance criterion: no prompt to write, at most three steps per everyday task, full autonomy for the three managers.',
+        },
+      },
+      {
+        category: 'security',
+        text: {
+          fr: 'Imposer en base, et pas seulement dans l’interface, la validation humaine et la garde commerciale avant toute publication (Row Level Security, déclencheurs, fonctions dédiées).',
+          en: 'Enforce human approval and the commercial safeguard before any publication in the database, not just in the UI (Row Level Security, triggers, dedicated functions).',
+        },
+      },
+      {
+        category: 'transparency',
+        text: {
+          fr: 'Utiliser ChatGPT, Canva et CapCut en mode assisté, avec les abonnements du client : l’application prépare, copie et ouvre, sans simuler de connexion. Des adaptateurs isolent ce mode pour brancher une intégration directe plus tard sans changer les écrans.',
+          en: 'Use ChatGPT, Canva and CapCut in assisted mode, with the client’s own subscriptions: the app prepares, copies and opens, without faking a connection. Adapters isolate this mode so a direct integration can be plugged in later without changing the screens.',
+        },
+      },
+      {
+        category: 'data',
+        text: {
+          fr: 'Construire la consigne IA uniquement à partir des connaissances confirmées et à jour, puis découper la réponse et contrôler prix, mentions obligatoires et expressions interdites.',
+          en: 'Build the AI prompt only from confirmed, up-to-date knowledge, then split the answer and check prices, mandatory notices and banned wording.',
+        },
+      },
+      {
+        category: 'security',
+        text: {
+          fr: 'Comptes nominatifs sur inscription fermée, double authentification TOTP obligatoire, fichiers privés lus par liens signés de cinq minutes et contenu réel vérifié côté serveur.',
+          en: 'Named accounts with closed sign-up, mandatory TOTP two-factor authentication, private files read through five-minute signed links and actual content verified server-side.',
+        },
+      },
+      {
+        category: 'reliability',
+        text: {
+          fr: 'Rendre l’application maintenable à distance : déploiements versionnés avec retour arrière, sauvegardes chiffrées hors site et restauration testée.',
+          en: 'Make the app maintainable remotely: versioned deployments with rollback, encrypted off-site backups and a tested restore.',
+        },
+      },
+      {
+        category: 'business',
+        text: {
+          fr: 'Viser zéro euro de coût ajouté pour le périmètre actuel : offres gratuites d’hébergement et abonnements déjà détenus, sans appel d’API payant. Ce montant vaut dans les conditions actuelles des fournisseurs et pour le volume du pilote ; il peut évoluer si l’un ou l’autre change.',
+          en: 'Target zero added cost for the current scope: free hosting tiers and subscriptions the client already has, with no paid API calls. This holds under the providers’ current terms and the pilot’s volume; it may change if either changes.',
+        },
+      },
+    ],
+    demos: [
+      {
+        title: { fr: 'Démonstration en préparation', en: 'Demo in preparation' },
+        detail: {
+          fr: 'Parcours prévu : connaissance confirmée, création assistée en trois étapes, validation par un dirigeant, publication déclarée puis historique. Elle utilisera le mode démonstration de l’application, avec des données fictives. Aucune capture n’est publiée sans l’accord du client.',
+          en: 'Planned walkthrough: confirmed knowledge, three-step assisted creation, approval by a manager, declared publication, then history. It will use the app’s demo mode with fictional data. No screenshot is published without the client’s consent.',
+        },
+        state: 'preparing', filmed: false,
+      },
+    ],
+    status: {
+      built: {
+        fr: [
+          'PWA installable : connaissances sourcées et historisées, bibliothèque de médias privée, atelier de création en trois étapes, validation collaborative, calendrier éditorial et historique.',
+          'Parcours IA assisté : consigne générée, aller-retour avec ChatGPT, découpage et contrôles de la réponse, kits visuel (Canva) et vidéo (CapCut, sous-titres .srt).',
+          'Sécurité : comptes nominatifs, double authentification TOTP, rôles et Row Level Security sur toutes les tables métier, quotas de stockage imposés en base.',
+          'Exploitation : déploiements versionnés avec retour arrière, sauvegardes chiffrées incrémentales, surveillance et diagnostic à distance, mises à jour PWA contrôlées.',
+        ],
+        en: [
+          'Installable PWA: sourced, versioned knowledge, private media library, three-step creation workshop, collaborative approval, editorial calendar and history.',
+          'Assisted AI flow: generated prompt, round trip with ChatGPT, answer splitting and checks, visual (Canva) and video (CapCut, .srt subtitles) kits.',
+          'Security: named accounts, TOTP two-factor authentication, roles and Row Level Security on every business table, storage quotas enforced in the database.',
+          'Operations: versioned deployments with rollback, encrypted incremental backups, remote monitoring and diagnostics, controlled PWA updates.',
+        ],
+      },
+      tested: {
+        fr: [
+          'Recette consolidée locale du 09/12/2026 (commit df1b7f1) : 890 tests unitaires et de composants, 563 contrôles SQL/RLS, 18 scénarios de concurrence et 73 tests d’intégration sur Supabase local.',
+          'Même recette du 09/12/2026 : 222 tests de bout en bout Playwright (Chromium et WebKit) couvrant le mode démonstration, les parcours connectés, les mises à jour et le retour arrière.',
+          'Même recette du 09/12/2026 : 0 violation WCAG 2.2 AA (axe-core), 0 débordement sur 84 combinaisons d’écrans de 360 à 1 920 px, 0 cible tactile sous 44 px, 0 vulnérabilité npm, 0 secret détecté, JavaScript initial sous le budget de 135 Ko gzip, déploiement à blanc réussi.',
+          'Rejoué le 12/12/2026 sur le même code : 890/890 tests unitaires et de composants réussis. Les autres suites n’ont pas été relancées depuis la recette du 9 décembre.',
+        ],
+        en: [
+          'Consolidated local acceptance run on 2026-12-09 (commit df1b7f1): 890 unit and component tests, 563 SQL/RLS checks, 18 concurrency scenarios and 73 integration tests on local Supabase.',
+          'Same 2026-12-09 run: 222 Playwright end-to-end tests (Chromium and WebKit) covering demo mode, signed-in flows, updates and rollback.',
+          'Same 2026-12-09 run: 0 WCAG 2.2 AA violations (axe-core), 0 overflow across 84 screen combinations from 360 to 1,920 px, 0 touch target under 44 px, 0 npm vulnerabilities, 0 secrets detected, initial JavaScript under the 135 KB gzip budget, dry-run deployment successful.',
+          'Re-run on 2026-12-12 on the same code: 890/890 unit and component tests passed. The other suites have not been re-run since the 9 December acceptance run.',
+        ],
+      },
+      planned: {
+        fr: [
+          'Déploiement cloud en cours de préparation : aucune mise en production à ce jour, recette en production à mener avant la livraison.',
+          'Aucun test sur un vrai iPhone ou un vrai Mac à ce stade : WebKit sous Playwright ne remplace pas ces essais.',
+          'Pilote d’un mois avec les dirigeants après la livraison : adoption, autonomie et temps gagné ne sont pas encore mesurés.',
+          'Aucune connexion directe à ChatGPT, Canva ou CapCut : elle dépend des conditions officielles de chaque fournisseur.',
+        ],
+        en: [
+          'Cloud deployment being prepared: nothing in production yet; a production acceptance run is due before delivery.',
+          'No testing on a real iPhone or Mac yet: WebKit under Playwright does not replace those trials.',
+          'One-month pilot with the managers after delivery: adoption, autonomy and time saved are not measured yet.',
+          'No direct connection to ChatGPT, Canva or CapCut: it depends on each provider’s official terms.',
+        ],
+      },
+    },
+    statusCheckedOn: '2026-12-12',
+    statusSourceLabel: {
+      fr: 'Sources : recette consolidée et documentation du dépôt privé du projet, vérifiées le',
+      en: 'Sources: consolidated acceptance run and documentation of the project’s private repository, checked on',
+    },
+    proof: {
+      fr: 'PWA React 19, TypeScript strict et Vite ; Supabase (PostgreSQL, Row Level Security, Auth avec double authentification, Storage privé, Edge Functions) ; hébergement statique Cloudflare ; tests Vitest, Playwright et contrôles SQL. Décisions d’architecture et critères d’acceptation documentés et datés.',
+      en: 'React 19, strict TypeScript and Vite PWA; Supabase (PostgreSQL, Row Level Security, Auth with two-factor authentication, private Storage, Edge Functions); Cloudflare static hosting; Vitest, Playwright and SQL checks. Architecture decisions and acceptance criteria documented and dated.',
+    },
+    limit: {
+      fr: 'Projet en préproduction : toutes les fonctionnalités et tous les tests cités ont été validés en local, pas encore en production. Aucun gain de temps n’est revendiqué tant que le pilote ne l’a pas mesuré. Le code est privé : aucun lien vers le dépôt n’est publié.',
+      en: 'Pre-production project: every feature and test listed was validated locally, not yet in production. No time savings are claimed until the pilot measures them. The code is private: no link to the repository is published.',
+    },
+    tags: ['React', 'TypeScript', 'Supabase', 'PostgreSQL RLS', 'PWA', 'Playwright'],
+  },
+  {
+    id: 'workflowbench',
+    number: '02',
     title: 'WorkflowBench',
     featured: true,
     screenshot: workflowbenchScreenshot,
@@ -274,7 +445,7 @@ export const cases: CaseStudy[] = [
   },
   {
     id: 'jarvis',
-    number: '02',
+    number: '03',
     title: 'JARVIS',
     category: { fr: 'Agents IA · Orchestration', en: 'AI Agents · Orchestration' },
     stage: { fr: 'Prototype personnel · non livré', en: 'Personal prototype · not released' },
@@ -480,7 +651,7 @@ export const cases: CaseStudy[] = [
   },
   {
     id: 'mes',
-    number: '03',
+    number: '04',
     title: 'MES',
     category: { fr: 'Produit métier · Industrie', en: 'B2B Product · Manufacturing' },
     stage: { fr: 'Prototype personnel V0.9 · non déployé', en: 'Personal V0.9 prototype · not deployed' },
@@ -638,7 +809,7 @@ export const copy = {
   fr: {
     meta: {
       title: 'Alexandre Bouillault — Product Builder IA',
-      description: 'Portfolio d’Alexandre Bouillault, Product Builder spécialisé dans les produits numériques et les agents IA. Découvrez WorkflowBench, JARVIS, MES et son approche produit.',
+      description: 'Portfolio d’Alexandre Bouillault, Product Builder spécialisé dans les produits numériques et les agents IA. Découvrez Kin’Saya Studio, WorkflowBench, JARVIS, MES et son approche produit.',
     },
     skip: 'Aller au contenu', brandLabel: 'Alexandre Bouillault — accueil', navLabel: 'Navigation principale', languageLabel: 'Langue',
     nav: { projects: 'Projets', approach: 'Méthode', about: 'À propos', contact: 'Contact' },
@@ -653,8 +824,8 @@ export const copy = {
     proofLabel: 'Une approche ancrée dans la pratique',
     proofTitle: 'Des besoins réels. Des choix expliqués. Des prototypes vérifiables.',
     proofText: 'Ma valeur ne se limite pas à utiliser des outils d’IA : elle est dans le choix du problème, la définition du bon périmètre et l’évaluation du résultat.',
-    projectsEyebrow: '01 / TRAVAUX SÉLECTIONNÉS', projectsTitle: 'Trois projets, trois angles complémentaires.',
-    projectsText: 'Un outil open source de test de workflows IA, une architecture d’agents et un logiciel métier industriel. Chaque étude de cas distingue ce qui existe de ce qui reste à construire.',
+    projectsEyebrow: '01 / TRAVAUX SÉLECTIONNÉS', projectsTitle: 'Quatre projets, quatre angles complémentaires.',
+    projectsText: 'Un premier projet client en préproduction, un outil open source de test de workflows IA, une architecture d’agents et un logiciel métier industriel. Chaque étude de cas distingue ce qui existe de ce qui reste à construire.',
     seeCase: 'Voir l’étude de cas', source: 'Voir le dépôt', sourceAria: 'Dépôt GitHub de',
     viewCode: 'Voir le code', viewCodeAria: 'Code source GitHub de',
     releaseLabel: 'Release', releaseAria: 'Notes de release GitHub de',
@@ -681,7 +852,7 @@ export const copy = {
     demoDownload: 'télécharger le fichier MP4',
     demoOpen: 'Voir le code',
     demoOpenOnline: 'Ouvrir',
-    projectNote: 'WorkflowBench présente une capture réelle de son interface locale ; JARVIS et MES sont illustrés par des schémas conceptuels.',
+    projectNote: 'WorkflowBench présente une capture réelle de son interface locale ; Kin’Saya Studio, JARVIS et MES sont illustrés par des schémas conceptuels.',
     approachEyebrow: '02 / MA MÉTHODE', approachTitle: 'Penser produit avant de penser outil.',
     approachText: 'Une méthode qui privilégie la clarté, les petits incréments et les preuves de fonctionnement.',
     steps: [
@@ -693,13 +864,13 @@ export const copy = {
     ],
     aboutEyebrow: '03 / PARCOURS', aboutTitle: 'Le terrain d’abord. La technologie ensuite.',
     aboutP1: 'Mon parcours s’est construit en laboratoire de production, comme responsable adjoint : gestion du laboratoire, coordination d’équipe, préparation et production, au plus près des contraintes opérationnelles. J’y ai appris à partir des irritants concrets plutôt que d’une technologie à placer.',
-    aboutP2: 'J’ai engagé une reconversion vers le Product Building et je me forme avec Uncode School. Je mets cette méthode en pratique sur des projets concrets : un outil open source de test de workflows IA (WorkflowBench), un MES de gestion de production et un assistant IA personnel.',
+    aboutP2: 'J’ai engagé une reconversion vers le Product Building et je me forme avec Uncode School. Je mets cette méthode en pratique sur des projets concrets : un premier projet client (Kin’Saya Studio, studio de communication assisté par IA pour un restaurant), un outil open source de test de workflows IA (WorkflowBench), un MES de gestion de production et un assistant IA personnel.',
     aboutP3: 'J’utilise Claude Code pour piloter les réalisations techniques : je cadre, je priorise, je fais implémenter et je vérifie. Les choix produit et les validations restent sous ma responsabilité.',
     pathTitle: 'Parcours en trois étapes',
     path: [
       { label: 'Gestion de laboratoire', detail: 'Responsable adjoint d’un laboratoire de production : coordination d’équipe, préparation, stocks et traçabilité.' },
       { label: 'Reconversion Product Building', detail: 'Formation Uncode School : cadrage métier, roadmap, prototypage et IA appliquée.' },
-      { label: 'Réalisations produit et IA', detail: 'Trois projets : WorkflowBench (outil open source v0.1.0), MES (prototype de gestion de production testé par deux utilisateurs) et JARVIS, assistant IA (voir Projets).' },
+      { label: 'Réalisations produit et IA', detail: 'Quatre projets : Kin’Saya Studio (premier projet client, en préproduction), WorkflowBench (outil open source v0.1.0), MES (prototype de gestion de production testé par deux utilisateurs) et JARVIS, assistant IA (voir Projets).' },
     ],
     skillsTitle: 'Compétences',
     skills: ['Cadrage métier & discovery', 'Roadmap & priorisation', 'Prototypage IA & agents', 'Automatisation de workflows', 'Pilotage de Claude Code', 'Coordination d’équipe', 'React / TypeScript (assisté par IA)'],
@@ -719,7 +890,7 @@ export const copy = {
   en: {
     meta: {
       title: 'Alexandre Bouillault — AI Product Builder',
-      description: 'Portfolio of Alexandre Bouillault, Product Builder focused on digital products and AI agents. Explore WorkflowBench, JARVIS, MES and his product approach.',
+      description: 'Portfolio of Alexandre Bouillault, Product Builder focused on digital products and AI agents. Explore Kin’Saya Studio, WorkflowBench, JARVIS, MES and his product approach.',
     },
     skip: 'Skip to content', brandLabel: 'Alexandre Bouillault — home', navLabel: 'Primary navigation', languageLabel: 'Language',
     nav: { projects: 'Projects', approach: 'Method', about: 'About', contact: 'Contact' },
@@ -734,8 +905,8 @@ export const copy = {
     proofLabel: 'A practical approach',
     proofTitle: 'Real needs. Explicit decisions. Verifiable prototypes.',
     proofText: 'My value goes beyond using AI tools: it lies in selecting the right problem, defining the right scope, and evaluating outcomes.',
-    projectsEyebrow: '01 / SELECTED PROJECTS', projectsTitle: 'Three projects, three complementary perspectives.',
-    projectsText: 'An open-source AI workflow testing tool, an agent architecture and an industrial business application. Each case study separates what exists from what still needs to be built.',
+    projectsEyebrow: '01 / SELECTED PROJECTS', projectsTitle: 'Four projects, four complementary perspectives.',
+    projectsText: 'A first client project in pre-production, an open-source AI workflow testing tool, an agent architecture and an industrial business application. Each case study separates what exists from what still needs to be built.',
     seeCase: 'Read case study', source: 'View repository', sourceAria: 'GitHub repository for',
     viewCode: 'View code', viewCodeAria: 'GitHub source code for',
     releaseLabel: 'Release', releaseAria: 'GitHub release notes for',
@@ -762,7 +933,7 @@ export const copy = {
     demoDownload: 'download the MP4 file',
     demoOpen: 'View code',
     demoOpenOnline: 'Open',
-    projectNote: 'WorkflowBench shows a real screenshot of its local interface; JARVIS and MES use concept illustrations.',
+    projectNote: 'WorkflowBench shows a real screenshot of its local interface; Kin’Saya Studio, JARVIS and MES use concept illustrations.',
     approachEyebrow: '02 / MY METHOD', approachTitle: 'Product thinking before tooling.',
     approachText: 'A process built around clarity, small increments and evidence of working behavior.',
     steps: [
@@ -774,13 +945,13 @@ export const copy = {
     ],
     aboutEyebrow: '03 / BACKGROUND', aboutTitle: 'Business reality first. Technology second.',
     aboutP1: 'My background was built in a production laboratory, as assistant manager: running the lab, coordinating a team, preparation and production, close to operational constraints. It taught me to start from real friction, not from a technology looking for a use case.',
-    aboutP2: 'I am transitioning into Product Building and training with Uncode School. I apply this method to concrete projects: an open-source AI workflow testing tool (WorkflowBench), a manufacturing execution system and a personal AI assistant.',
+    aboutP2: 'I am transitioning into Product Building and training with Uncode School. I apply this method to concrete projects: a first client project (Kin’Saya Studio, an AI-assisted communication studio for a restaurant), an open-source AI workflow testing tool (WorkflowBench), a manufacturing execution system and a personal AI assistant.',
     aboutP3: 'I use Claude Code to lead technical delivery: I scope, prioritize, have it implemented and verify. Product choices and validation remain my responsibility.',
     pathTitle: 'My path in three steps',
     path: [
       { label: 'Laboratory management', detail: 'Assistant manager of a production laboratory: team coordination, preparation, inventory and traceability.' },
       { label: 'Transition to Product Building', detail: 'Uncode School training: business scoping, roadmapping, prototyping and applied AI.' },
-      { label: 'Product & AI projects', detail: 'Three projects: WorkflowBench (v0.1.0 open-source tool), MES (a production management prototype tested by two users) and JARVIS, an AI assistant (see Projects).' },
+      { label: 'Product & AI projects', detail: 'Four projects: Kin’Saya Studio (first client project, in pre-production), WorkflowBench (v0.1.0 open-source tool), MES (a production management prototype tested by two users) and JARVIS, an AI assistant (see Projects).' },
     ],
     skillsTitle: 'Skills',
     skills: ['Business scoping & discovery', 'Roadmapping & prioritization', 'AI prototyping & agents', 'Workflow automation', 'Leading Claude Code', 'Team coordination', 'React / TypeScript (AI-assisted)'],

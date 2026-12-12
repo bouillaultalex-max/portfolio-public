@@ -50,7 +50,7 @@ Les vidéos de JARVIS montrent des **commandes réellement exécutées** sur une
 
 - Chaque étude de cas sépare ce qui est implémenté, ce qui est testé (avec sa date) et ce qui n'est pas livré.
 - Aucun chiffre d'usage ni gain de productivité non mesuré n'est revendiqué.
-- WorkflowBench affiche une capture réelle de son interface locale ; les illustrations de JARVIS et MES sont des schémas conceptuels, signalés comme tels.
+- WorkflowBench affiche une capture réelle de son interface locale ; les illustrations de Kin'Saya Studio, JARVIS et MES sont des schémas conceptuels, signalés comme tels. Kin'Saya Studio est un projet client : ni capture, ni lien vers son dépôt privé, ni donnée du client (vérifié par un test).
 - Les démonstrations n'utilisent que des données fictives.
 
 ## Licence

@@ -78,3 +78,17 @@ test('confidentialité : aucun lien vers le profil GitHub (il expose des dépôt
     assert.doesNotMatch(readFileSync(file, 'utf8'), /github\.com\/bouillaultalex-max\/?["'`]/, file)
   }
 })
+
+test('confidentialité : Kin’Saya Studio ne divulgue ni dépôt privé ni donnée du client', () => {
+  const kinsaya = cases.find(item => item.id === 'kinsaya')!
+  assert.equal(cases[0], kinsaya, 'Kin’Saya Studio doit rester le premier projet')
+  assert.equal(kinsaya.repoUrl, undefined)
+  assert.equal(kinsaya.statusSource, undefined)
+  assert.equal(kinsaya.screenshot, undefined)
+  // Recette du 9 décembre et tests rejoués le 12 décembre restent distingués, dans les deux langues.
+  assert.ok(kinsaya.status.tested.fr.some(t => t.includes('09/12/2026')) && kinsaya.status.tested.fr.some(t => t.startsWith('Rejoué le 12/12/2026')))
+  assert.ok(kinsaya.status.tested.en.some(t => t.includes('2026-12-09')) && kinsaya.status.tested.en.some(t => t.startsWith('Re-run on 2026-12-12')))
+  const text = JSON.stringify(cases) + JSON.stringify(copy) + readFileSync('index.html', 'utf8')
+  // Dépôt privé, personnes, lieu, agence de la charte et produits non lancés du client.
+  assert.doesNotMatch(text, /kinsaya-studio|David|Léa|Charles|Saint-L[ôo]|IPSO|Biang/i)
+})
